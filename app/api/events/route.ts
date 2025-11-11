@@ -3,6 +3,39 @@ import connectToDatabase from "@/lib/mongodb";
 import Event from "@/database/event.model";
 import { v2 as cloudinary } from 'cloudinary';
 
+// Cloudinary configuration
+const {
+    CLOUDINARY_URL,
+    CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET,
+} = process.env as Record<string, string | undefined>;
+
+(function configureCloudinary() {
+    if (CLOUDINARY_URL && CLOUDINARY_URL.trim().length > 0) {
+        // Prefer single URL if provided
+        cloudinary.config(CLOUDINARY_URL);
+        return;
+    }
+
+    const missing: string[] = [];
+    if (!CLOUDINARY_CLOUD_NAME) missing.push('CLOUDINARY_CLOUD_NAME');
+    if (!CLOUDINARY_API_KEY) missing.push('CLOUDINARY_API_KEY');
+    if (!CLOUDINARY_API_SECRET) missing.push('CLOUDINARY_API_SECRET');
+
+    if (missing.length > 0) {
+        const msg = `Cloudinary configuration error: missing ${missing.join(', ')}. Provide CLOUDINARY_URL or all of CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET.`;
+        // Fail fast so misconfiguration is obvious
+        throw new Error(msg);
+    }
+
+    cloudinary.config({
+        cloud_name: CLOUDINARY_CLOUD_NAME!,
+        api_key: CLOUDINARY_API_KEY!,
+        api_secret: CLOUDINARY_API_SECRET!,
+    });
+})();
+
 export async function POST(req: NextRequest) {
     try {
         await connectToDatabase();
