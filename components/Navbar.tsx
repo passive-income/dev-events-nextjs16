@@ -3,7 +3,7 @@ import Image from "next/image";
 
 const Navbar = () => {
     return (
-        <header>
+        <header className="mb-10">
             <nav>
                 <Link href="/" className="logo">
                     <Image src="/icons/logo.png" alt="logo" width={24} height={24} />
