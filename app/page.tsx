@@ -2,9 +2,14 @@ import ExploreBtn from "@/components/ExploreBtn";
 import EventCard from "@/components/EventCard";
 import events from "@/lib/constants";
 
-const Page = () => {
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
+const Page = async () => {
+    const response = await fetch(`${BASE_URL}/api/events`);
+    const { events } = await response.json();
+
     return (
-        <section className="mt-10">
+        <section>
             <h1 className="text-center">The Hub for Every Dev <br /> Event You Can't Miss</h1>
             <p className="text-center mt-5">Hackathons, Meetups, and Conferences, All in One Place</p>
 
@@ -14,7 +19,7 @@ const Page = () => {
                 <h3>Featured Events</h3>
 
                 <ul className="events">
-                    {events.map((event, index) => (
+                    {events && events.length > 0 && events.map((event: IEvent, index) => (
                         <div key={index}>
                             <EventCard {...event} />
                         </div>
